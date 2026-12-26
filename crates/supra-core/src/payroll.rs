@@ -22,7 +22,7 @@ pub struct EmployeePayrollInput {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ComputedPayrollLine {
-    pub code: &'static str,
+    pub code: String,
     pub amount_iqd: Iqd,
 }
 
@@ -65,13 +65,13 @@ pub fn calculate_employee_payroll(
 
     let mut lines = Vec::new();
     lines.push(ComputedPayrollLine {
-        code: "BASIC",
+        code: "BASIC".to_string(),
         amount_iqd: input.basic_salary_iqd,
     });
 
     if !input.fixed_allowances_iqd.is_zero() {
         lines.push(ComputedPayrollLine {
-            code: "ALLOWANCES",
+            code: "ALLOWANCES".to_string(),
             amount_iqd: input.fixed_allowances_iqd,
         });
     }
@@ -102,7 +102,7 @@ pub fn calculate_employee_payroll(
     let total_ot = ot_weekday.checked_add(ot_holiday)?;
     if !total_ot.is_zero() {
         lines.push(ComputedPayrollLine {
-            code: "OVERTIME",
+            code: "OVERTIME".to_string(),
             amount_iqd: total_ot,
         });
     }
@@ -124,7 +124,7 @@ pub fn calculate_employee_payroll(
     };
     if !unpaid_deduct.is_zero() {
         lines.push(ComputedPayrollLine {
-            code: "UNPAID_LEAVE",
+            code: "UNPAID_LEAVE".to_string(),
             amount_iqd: unpaid_deduct,
         });
     }
@@ -140,7 +140,7 @@ pub fn calculate_employee_payroll(
     };
     if !late_deduct.is_zero() {
         lines.push(ComputedPayrollLine {
-            code: "LATE_DEDUCTION",
+            code: "LATE_DEDUCTION".to_string(),
             amount_iqd: late_deduct,
         });
     }
@@ -159,13 +159,13 @@ pub fn calculate_employee_payroll(
     };
     if !employee_ss.is_zero() {
         lines.push(ComputedPayrollLine {
-            code: "SS_EMPLOYEE",
+            code: "SS_EMPLOYEE".to_string(),
             amount_iqd: employee_ss,
         });
     }
     if !employer_ss.is_zero() {
         lines.push(ComputedPayrollLine {
-            code: "SS_EMPLOYER",
+            code: "SS_EMPLOYER".to_string(),
             amount_iqd: employer_ss,
         });
     }
@@ -177,7 +177,7 @@ pub fn calculate_employee_payroll(
         .max(Iqd::ZERO);
     if !loan_deduct.is_zero() {
         lines.push(ComputedPayrollLine {
-            code: "LOAN_INSTALL",
+            code: "LOAN_INSTALL".to_string(),
             amount_iqd: loan_deduct,
         });
     }

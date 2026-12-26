@@ -373,7 +373,7 @@ impl Database {
             )?;
 
             for line in &result.lines {
-                if let Some(comp_id) = comp_ids.get(line.code) {
+                if let Some(comp_id) = comp_ids.get(&line.code) {
                     tx.execute(
                         "INSERT INTO payroll_lines (id, item_id, component_id, amount_iqd, meta_json)
                          VALUES (?1, ?2, ?3, ?4, '{}')",
