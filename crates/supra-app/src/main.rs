@@ -66,10 +66,7 @@ fn main() -> anyhow::Result<()> {
             let eastern = ui.get_cfg_eastern_digits();
 
             match event {
-                AppEvent::AuthSucceeded {
-                    user_id: _,
-                    display_name,
-                } => {
+                AppEvent::AuthSucceeded { display_name } => {
                     ui.set_auth_error(SharedString::default());
                     ui.set_current_user(display_name.into());
                     ui.set_is_authenticated(true);
@@ -98,13 +95,14 @@ fn main() -> anyhow::Result<()> {
                         .collect();
                     ui.set_employees(ModelRc::from(Rc::new(VecModel::from(rows))));
                 }
-                AppEvent::DataRefreshed {
-                    dashboard,
-                    employees,
-                    payroll_run,
-                    payroll_items,
-                    profile,
-                } => {
+                AppEvent::DataRefreshed(payload) => {
+                    let crate::worker::RefreshPayload {
+                        dashboard,
+                        employees,
+                        payroll_run,
+                        payroll_items,
+                        profile,
+                    } = *payload;
                     ui.set_kpi_active_employees(dashboard.active_employees.to_string().into());
                     ui.set_kpi_present_today(dashboard.present_today.to_string().into());
                     ui.set_kpi_absent_late(dashboard.absent_or_late_today.to_string().into());

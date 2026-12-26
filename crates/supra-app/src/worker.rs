@@ -46,28 +46,22 @@ pub enum AppCommand {
     },
 }
 
+/// Boxed snapshot payload to keep `AppEvent` compact.
+pub struct RefreshPayload {
+    pub dashboard: DashboardSummary,
+    pub employees: Vec<Employee>,
+    pub payroll_run: Option<PayrollRun>,
+    pub payroll_items: Vec<PayrollItemSummary>,
+    pub profile: ComplianceProfile,
+}
+
 /// Events posted back from the worker thread to the Slint UI event loop.
 pub enum AppEvent {
-    AuthSucceeded {
-        user_id: String,
-        display_name: String,
-    },
-    AuthFailed {
-        message: String,
-    },
-    DataRefreshed {
-        dashboard: DashboardSummary,
-        employees: Vec<Employee>,
-        payroll_run: Option<PayrollRun>,
-        payroll_items: Vec<PayrollItemSummary>,
-        profile: ComplianceProfile,
-    },
-    EmployeesUpdated {
-        employees: Vec<Employee>,
-    },
-    Toast {
-        message: String,
-    },
+    AuthSucceeded { display_name: String },
+    AuthFailed { message: String },
+    DataRefreshed(Box<RefreshPayload>),
+    EmployeesUpdated { employees: Vec<Employee> },
+    Toast { message: String },
 }
 
 pub fn spawn_worker<F>(db_path: PathBuf, rx: Receiver<AppCommand>, on_event: F)
@@ -98,11 +92,8 @@ where
                         lang,
                     } => match db.authenticate(&username, &password) {
                         Ok(Some((user_id, display_name))) => {
-                            active_user_id = Some(user_id.clone());
-                            on_event(AppEvent::AuthSucceeded {
-                                user_id,
-                                display_name,
-                            });
+                            active_user_id = Some(user_id);
+                            on_event(AppEvent::AuthSucceeded { display_name });
                             emit_refresh(&db, &on_event);
                         }
                         Ok(None) => {
@@ -240,11 +231,11 @@ where
     let (payroll_run, payroll_items) = db.latest_payroll_items().unwrap_or((None, Vec::new()));
     let profile = db.get_compliance_profile().unwrap_or_default();
 
-    on_event(AppEvent::DataRefreshed {
+    on_event(AppEvent::DataRefreshed(Box::new(RefreshPayload {
         dashboard,
         employees,
         payroll_run,
         payroll_items,
         profile,
-    });
+    })));
 }
