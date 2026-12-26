@@ -11,23 +11,15 @@ no floating point anywhere near a salary.
 
 ## Get the Windows .exe from GitHub Actions
 
-This repo ships a ready workflow: `.github/workflows/build-windows.yml`
+The workflow is `.github/workflows/windows-x64.yml`.
 
 1. Push this project to a GitHub repository (branch `main`).
-2. Open the **Actions** tab → **Build Windows x64** → it runs automatically
+2. Open the **Actions** tab → **Windows x64 build** → it runs automatically
    on every push (or press **Run workflow**).
-3. When it finishes, download the **`SupraHR-Windows-x64`** artifact. It contains:
-   - `SupraHR-Setup-x64.exe` — per-user installer (no admin needed)
-   - `SupraHR-Windows-x64.zip` — portable version, just unzip and run `SupraHR.exe`
-   - `.sha256` checksum files
-4. To publish a versioned download page, push a tag:
-   `git tag v0.1.0 && git push origin v0.1.0`
-   The workflow then attaches the installer + ZIP to a GitHub Release.
+3. When it finishes, download the **`SupraHR-Windows-x64`** artifact, which contains `supra-hr.exe`.
 
-The workflow first runs the full test suite and a translation-completeness
-check on `windows-latest`, builds `x86_64-pc-windows-msvc` in release mode,
-smoke-tests the produced `.exe` with `--self-test`, then packages the
-portable ZIP and an Inno Setup installer.
+The workflow builds the release executable for `x86_64-pc-windows-msvc`,
+smoke-tests it with `--self-test`, and uploads the `.exe` as an artifact.
 
 ## First run
 
