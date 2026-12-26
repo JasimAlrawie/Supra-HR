@@ -1,0 +1,274 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: supra-app 0.1.0\n"
+"Language: ar\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 && n%100<=99 ? 4 : 5);\n"
+
+msgctxt "MainWindow"
+msgid "Add"
+msgstr "إضافة"
+
+msgctxt "MainWindow"
+msgid "Add employee"
+msgstr "إضافة موظف"
+
+msgctxt "MainWindow"
+msgid "Add loan"
+msgstr "إضافة سلفة"
+
+msgctxt "MainWindow"
+msgid "Allowances IQD"
+msgstr "المخصصات (دينار)"
+
+msgctxt "MainWindow"
+msgid "Approve"
+msgstr "اعتماد"
+
+msgctxt "MainWindow"
+msgid "Attendance"
+msgstr "الحضور والانصراف"
+
+msgctxt "MainWindow"
+msgid "Backup database"
+msgstr "نسخ احتياطي لقاعدة البيانات"
+
+msgctxt "MainWindow"
+msgid "Bank file"
+msgstr "ملف المصرف"
+
+msgctxt "MainWindow"
+msgid "Basic salary IQD"
+msgstr "الراتب الأساسي (دينار)"
+
+msgctxt "MainWindow"
+msgid "Cash rounding to 250 IQD"
+msgstr "التقريب النقدي إلى 250 دينار"
+
+msgctxt "MainWindow"
+msgid "Change"
+msgstr "تغيير"
+
+msgctxt "MainWindow"
+msgid "Change admin password"
+msgstr "تغيير كلمة مرور المدير"
+
+msgctxt "MainWindow"
+msgid "Check in HH:MM"
+msgstr "وقت الحضور HH:MM"
+
+msgctxt "MainWindow"
+msgid "Check out HH:MM"
+msgstr "وقت الانصراف HH:MM"
+
+msgctxt "MainWindow"
+msgid "Code (E001)"
+msgstr "الرقم الوظيفي (E001)"
+
+msgctxt "MainWindow"
+msgid "Company"
+msgstr "الشركة"
+
+msgctxt "MainWindow"
+msgid "Company name"
+msgstr "اسم الشركة"
+
+msgctxt "MainWindow"
+msgid "Compliance defaults (Iraq private sector): employee social security 5%, employer 12%, annual leave 21 days, standard day 8 hours. Verify current law before filing."
+msgstr "القيم الافتراضية للامتثال (القطاع الخاص العراقي): ضمان الموظف 5%، ضمان صاحب العمل 12%، الإجازة السنوية 21 يوماً، يوم العمل 8 ساعات. تحقق من القانون الحالي قبل التقديم."
+
+msgctxt "MainWindow"
+msgid "Current password"
+msgstr "كلمة المرور الحالية"
+
+msgctxt "MainWindow"
+msgid "Dashboard"
+msgstr "لوحة القيادة"
+
+msgctxt "MainWindow"
+msgid "Date YYYY-MM-DD"
+msgstr "التاريخ YYYY-MM-DD"
+
+msgctxt "MainWindow"
+msgid "Delete"
+msgstr "حذف"
+
+msgctxt "MainWindow"
+msgid "Dept: HR/FIN/OPS/SALES/ADMIN"
+msgstr "القسم: HR/FIN/OPS/SALES/ADMIN"
+
+msgctxt "MainWindow"
+msgid "Employee code"
+msgstr "الرقم الوظيفي"
+
+msgctxt "MainWindow"
+msgid "Employees"
+msgstr "الموظفون"
+
+msgctxt "MainWindow"
+msgid "Estimated payroll (IQD)"
+msgstr "الرواتب التقديرية (دينار)"
+
+msgctxt "MainWindow"
+msgid "Export CSV"
+msgstr "تصدير CSV"
+
+msgctxt "MainWindow"
+msgid "Export Excel"
+msgstr "تصدير Excel"
+
+msgctxt "MainWindow"
+msgid "First run: admin / Admin@123 — change it in Settings."
+msgstr "التشغيل الأول: admin / Admin@123 — غيّرها من الإعدادات."
+
+msgctxt "MainWindow"
+msgid "From YYYY-MM-DD"
+msgstr "من YYYY-MM-DD"
+
+msgctxt "MainWindow"
+msgid "Full name (Arabic)"
+msgstr "الاسم الكامل (بالعربية)"
+
+msgctxt "MainWindow"
+msgid "Full name (English)"
+msgstr "الاسم الكامل (بالإنجليزية)"
+
+msgctxt "MainWindow"
+msgid "Iraqi HR & Payroll"
+msgstr "الموارد البشرية والرواتب العراقية"
+
+msgctxt "MainWindow"
+msgid "Leave"
+msgstr "الإجازات"
+
+msgctxt "MainWindow"
+msgid "Load demo data"
+msgstr "تحميل البيانات التجريبية"
+
+msgctxt "MainWindow"
+msgid "Load the demo company to explore, or add your first employee from the Employees page. Social security defaults: employee 5%, employer 12%."
+msgstr "حمّل الشركة التجريبية للاستكشاف، أو أضف أول موظف من صفحة الموظفين. الضمان الاجتماعي افتراضياً: الموظف 5% وصاحب العمل 12%."
+
+msgctxt "MainWindow"
+msgid "Loans & Advances"
+msgstr "السلف والقروض"
+
+msgctxt "MainWindow"
+msgid "Lock payroll"
+msgstr "قفل مسير الرواتب"
+
+msgctxt "MainWindow"
+msgid "Log in"
+msgstr "تسجيل الدخول"
+
+msgctxt "MainWindow"
+msgid "Log out"
+msgstr "تسجيل الخروج"
+
+msgctxt "MainWindow"
+msgid "Month"
+msgstr "الشهر"
+
+msgctxt "MainWindow"
+msgid "Monthly installment IQD"
+msgstr "القسط الشهري (دينار)"
+
+msgctxt "MainWindow"
+msgid "New leave request (ANNUAL 21 days / SICK / UNPAID)"
+msgstr "طلب إجازة جديد (ANNUAL سنوية 21 يوماً / SICK مرضية / UNPAID بدون راتب)"
+
+msgctxt "MainWindow"
+msgid "New loan / advance (deducted monthly, capped at remaining balance)"
+msgstr "سلفة جديدة (تُستقطع شهرياً وبحد أقصى الرصيد المتبقي)"
+
+msgctxt "MainWindow"
+msgid "New password (min 8)"
+msgstr "كلمة المرور الجديدة (8 أحرف على الأقل)"
+
+msgctxt "MainWindow"
+msgid "Password"
+msgstr "كلمة المرور"
+
+msgctxt "MainWindow"
+msgid "Payroll"
+msgstr "الرواتب"
+
+msgctxt "MainWindow"
+msgid "Payslips (HTML)"
+msgstr "قسائم الراتب (HTML)"
+
+msgctxt "MainWindow"
+msgid "Pending leave requests"
+msgstr "طلبات الإجازة المعلقة"
+
+msgctxt "MainWindow"
+msgid "Present today"
+msgstr "الحاضرون اليوم"
+
+msgctxt "MainWindow"
+msgid "Principal IQD"
+msgstr "أصل السلفة (دينار)"
+
+msgctxt "MainWindow"
+msgid "Quick actions"
+msgstr "إجراءات سريعة"
+
+msgctxt "MainWindow"
+msgid "Record attendance (shift 08:00-16:00, 15 min grace)"
+msgstr "تسجيل الحضور (الدوام 08:00-16:00، سماح 15 دقيقة)"
+
+msgctxt "MainWindow"
+msgid "Refresh"
+msgstr "تحديث"
+
+msgctxt "MainWindow"
+msgid "Request"
+msgstr "طلب"
+
+msgctxt "MainWindow"
+msgid "Run payroll"
+msgstr "تشغيل الرواتب"
+
+msgctxt "MainWindow"
+msgid "Save"
+msgstr "حفظ"
+
+msgctxt "MainWindow"
+msgid "Search"
+msgstr "بحث"
+
+msgctxt "MainWindow"
+msgid "Search by name or code"
+msgstr "ابحث بالاسم أو الرقم الوظيفي"
+
+msgctxt "MainWindow"
+msgid "Settings"
+msgstr "الإعدادات"
+
+msgctxt "MainWindow"
+msgid "Supra HR"
+msgstr "سوبرا للموارد البشرية"
+
+msgctxt "MainWindow"
+msgid "Theme"
+msgstr "المظهر"
+
+msgctxt "MainWindow"
+msgid "To YYYY-MM-DD"
+msgstr "إلى YYYY-MM-DD"
+
+msgctxt "MainWindow"
+msgid "Total employees"
+msgstr "إجمالي الموظفين"
+
+msgctxt "MainWindow"
+msgid "Type"
+msgstr "النوع"
+
+msgctxt "MainWindow"
+msgid "Username"
+msgstr "اسم المستخدم"
+
+msgctxt "MainWindow"
+msgid "Year"
+msgstr "السنة"

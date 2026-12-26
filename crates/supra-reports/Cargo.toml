@@ -1,0 +1,14 @@
+[package]
+name = "supra-reports"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+supra-core = { path = "../supra-core" }
+supra-i18n = { path = "../supra-i18n" }
+supra-db = { path = "../supra-db" }
+csv.workspace = true
+rust_xlsxwriter.workspace = true
+thiserror.workspace = true

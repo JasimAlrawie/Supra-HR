@@ -1,0 +1,10 @@
+[package]
+name = "supra-i18n"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+supra-core = { path = "../supra-core" }
+serde.workspace = true

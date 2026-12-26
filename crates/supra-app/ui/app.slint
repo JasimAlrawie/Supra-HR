@@ -1,0 +1,553 @@
+// Supra HR main window. All @tr() strings live in MainWindow so the
+// bundled gettext catalog uses one context ("MainWindow").
+// Arabic is the default language; layout mirrors for RTL.
+
+import { Button, LineEdit, CheckBox, SpinBox, ScrollView } from "std-widgets.slint";
+
+export struct RowData {
+    id: string,
+    col1: string,
+    col2: string,
+    col3: string,
+    col4: string,
+    col5: string,
+}
+
+component NavButton inherits Rectangle {
+    in property <string> label;
+    in property <bool> active;
+    in property <bool> rtl;
+    callback clicked();
+    height: 44px;
+    border-radius: 8px;
+    background: root.active ? #0f766e : transparent;
+    TouchArea {
+        clicked => { root.clicked(); }
+    }
+    Text {
+        x: 16px;
+        width: parent.width - 32px;
+        height: parent.height;
+        text: root.label;
+        color: #ffffff;
+        font-size: 15px;
+        font-weight: root.active ? 700 : 400;
+        vertical-alignment: center;
+        horizontal-alignment: root.rtl ? right : left;
+    }
+}
+
+component KpiCard inherits Rectangle {
+    in property <string> label;
+    in property <string> value;
+    in property <bool> dark;
+    height: 110px;
+    horizontal-stretch: 1;
+    border-radius: 12px;
+    background: root.dark ? #161d26 : #ffffff;
+    border-width: 1px;
+    border-color: root.dark ? #26313f : #dfe6ee;
+    VerticalLayout {
+        padding: 18px;
+        spacing: 8px;
+        Text {
+            text: root.label;
+            color: root.dark ? #93a4b8 : #64748b;
+            font-size: 14px;
+        }
+        Text {
+            text: root.value;
+            color: root.dark ? #f1f5f9 : #14202b;
+            font-size: 26px;
+            font-weight: 700;
+            overflow: elide;
+        }
+    }
+}
+
+component DataRow inherits Rectangle {
+    in property <RowData> row;
+    in property <string> action;
+    in property <bool> dark;
+    callback action-clicked(string);
+    height: 44px;
+    border-radius: 8px;
+    background: root.dark ? #161d26 : #ffffff;
+    border-width: 1px;
+    border-color: root.dark ? #26313f : #e2e8f0;
+    HorizontalLayout {
+        padding-left: 14px;
+        padding-right: 14px;
+        spacing: 12px;
+        Text { text: root.row.col1; width: 110px; vertical-alignment: center; overflow: elide; color: root.dark ? #e2e8f0 : #14202b; }
+        Text { text: root.row.col2; width: 250px; vertical-alignment: center; overflow: elide; color: root.dark ? #e2e8f0 : #14202b; }
+        Text { text: root.row.col3; width: 190px; vertical-alignment: center; overflow: elide; color: root.dark ? #cbd5e1 : #334155; }
+        Text { text: root.row.col4; width: 190px; vertical-alignment: center; overflow: elide; color: root.dark ? #cbd5e1 : #334155; }
+        Text { text: root.row.col5; horizontal-stretch: 1; vertical-alignment: center; overflow: elide; color: root.dark ? #cbd5e1 : #334155; }
+        if root.action != "": Button {
+            text: root.action;
+            clicked => { root.action-clicked(root.row.id); }
+        }
+    }
+}
+
+export component MainWindow inherits Window {
+    title: @tr("Supra HR");
+    preferred-width: 1440px;
+    preferred-height: 900px;
+    min-width: 1080px;
+    min-height: 680px;
+    background: root.dark ? #0f141a : #f4f6f9;
+    forward-focus: key-handler;
+
+    in-out property <bool> dark: false;
+    in-out property <bool> is-rtl: true;
+    in-out property <bool> logged-in: false;
+    in-out property <int> page: 0;
+    in property <string> status: "";
+    in property <string> company-name: "Supra HR";
+    in property <string> kpi-employees: "0";
+    in property <string> kpi-present: "0";
+    in property <string> kpi-pending-leave: "0";
+    in property <string> kpi-payroll: "0";
+    in property <string> payroll-summary: "";
+    in property <[RowData]> employees;
+    in property <[RowData]> attendance-rows;
+    in property <[RowData]> leave-rows;
+    in property <[RowData]> payroll-rows;
+    in property <[RowData]> loan-rows;
+
+    in-out property <string> login-user: "admin";
+    in-out property <string> login-pass: "";
+    in-out property <string> search: "";
+    in-out property <string> emp-code: "";
+    in-out property <string> emp-name-ar: "";
+    in-out property <string> emp-name-en: "";
+    in-out property <string> emp-salary: "";
+    in-out property <string> emp-allowances: "";
+    in-out property <string> emp-dept: "HR";
+    in-out property <string> att-code: "";
+    in-out property <string> att-date: "";
+    in-out property <string> att-in: "08:00";
+    in-out property <string> att-out: "16:00";
+    in-out property <string> leave-code: "";
+    in-out property <string> leave-type: "ANNUAL";
+    in-out property <string> leave-start: "";
+    in-out property <string> leave-end: "";
+    in-out property <string> loan-code: "";
+    in-out property <string> loan-principal: "";
+    in-out property <string> loan-installment: "";
+    in-out property <int> payroll-year: 2026;
+    in-out property <int> payroll-month: 12;
+    in-out property <bool> cash-rounding: false;
+    in-out property <string> company-edit: "";
+    in-out property <string> current-pass: "";
+    in-out property <string> new-pass: "";
+
+    property <color> ink: root.dark ? #f1f5f9 : #14202b;
+    property <color> muted: root.dark ? #93a4b8 : #64748b;
+    property <color> surface: root.dark ? #161d26 : #ffffff;
+
+    callback login(string, string);
+    callback toggle-language();
+    callback toggle-theme();
+    callback refresh-data();
+    callback search-employees(string);
+    callback add-employee(string, string, string, string, string, string);
+    callback delete-employee(string);
+    callback add-attendance(string, string, string, string);
+    callback add-leave(string, string, string, string);
+    callback approve-leave(string);
+    callback run-payroll(int, int, bool);
+    callback lock-payroll();
+    callback add-loan(string, string, string);
+    callback export-report(string);
+    callback backup();
+    callback load-demo();
+    callback save-company(string);
+    callback change-password(string, string);
+
+    key-handler := FocusScope {
+        key-pressed(event) => {
+            if (event.modifiers.control && event.modifiers.shift && (event.text == "l" || event.text == "L")) {
+                root.toggle-language();
+                return accept;
+            }
+            if (event.modifiers.control && (event.text == "1")) { root.page = 0; return accept; }
+            if (event.modifiers.control && (event.text == "2")) { root.page = 1; return accept; }
+            if (event.modifiers.control && (event.text == "3")) { root.page = 2; return accept; }
+            if (event.modifiers.control && (event.text == "4")) { root.page = 3; return accept; }
+            if (event.modifiers.control && (event.text == "5")) { root.page = 4; return accept; }
+            reject
+        }
+    }
+
+    // Sidebar (mirrors to the right in RTL)
+    Rectangle {
+        x: root.is-rtl ? parent.width - 240px : 0px;
+        width: 240px;
+        height: parent.height;
+        background: #0c1a24;
+        VerticalLayout {
+            padding: 18px;
+            spacing: 6px;
+            Text { text: "Supra HR"; color: #ffffff; font-size: 26px; font-weight: 700; }
+            Text { text: @tr("Iraqi HR & Payroll"); color: #8fb8ad; font-size: 13px; }
+            Rectangle { height: 14px; }
+            NavButton { label: @tr("Dashboard"); active: root.page == 0; rtl: root.is-rtl; clicked => { root.page = 0; } }
+            NavButton { label: @tr("Employees"); active: root.page == 1; rtl: root.is-rtl; clicked => { root.page = 1; } }
+            NavButton { label: @tr("Attendance"); active: root.page == 2; rtl: root.is-rtl; clicked => { root.page = 2; } }
+            NavButton { label: @tr("Leave"); active: root.page == 3; rtl: root.is-rtl; clicked => { root.page = 3; } }
+            NavButton { label: @tr("Payroll"); active: root.page == 4; rtl: root.is-rtl; clicked => { root.page = 4; } }
+            NavButton { label: @tr("Loans & Advances"); active: root.page == 5; rtl: root.is-rtl; clicked => { root.page = 5; } }
+            NavButton { label: @tr("Settings"); active: root.page == 6; rtl: root.is-rtl; clicked => { root.page = 6; } }
+            Rectangle { vertical-stretch: 1; }
+            Text { text: "v0.1.0 · IQD · ar/en"; color: #5f7a86; font-size: 12px; }
+        }
+    }
+
+    // Content
+    Rectangle {
+        x: root.is-rtl ? 0px : 240px;
+        width: parent.width - 240px;
+        height: parent.height;
+        VerticalLayout {
+            Rectangle {
+                height: 64px;
+                background: root.surface;
+                HorizontalLayout {
+                    padding: 14px;
+                    spacing: 12px;
+                    Text {
+                        text: root.company-name;
+                        color: root.ink;
+                        font-size: 18px;
+                        font-weight: 700;
+                        vertical-alignment: center;
+                    }
+                    Text {
+                        text: root.status;
+                        color: root.muted;
+                        font-size: 13px;
+                        horizontal-stretch: 1;
+                        vertical-alignment: center;
+                        overflow: elide;
+                    }
+                    Button { text: "العربية / English"; clicked => { root.toggle-language(); } }
+                    Button { text: @tr("Theme"); clicked => { root.toggle-theme(); } }
+                    Button { text: @tr("Log out"); clicked => { root.logged-in = false; } }
+                }
+            }
+
+            ScrollView {
+                vertical-stretch: 1;
+                VerticalLayout {
+                    padding: 24px;
+                    spacing: 16px;
+
+                    if root.page == 0: VerticalLayout {
+                        spacing: 16px;
+                        Text { text: @tr("Dashboard"); color: root.ink; font-size: 28px; font-weight: 700; }
+                        HorizontalLayout {
+                            spacing: 16px;
+                            KpiCard { label: @tr("Total employees"); value: root.kpi-employees; dark: root.dark; }
+                            KpiCard { label: @tr("Present today"); value: root.kpi-present; dark: root.dark; }
+                            KpiCard { label: @tr("Pending leave requests"); value: root.kpi-pending-leave; dark: root.dark; }
+                            KpiCard { label: @tr("Estimated payroll (IQD)"); value: root.kpi-payroll; dark: root.dark; }
+                        }
+                        Rectangle {
+                            border-radius: 12px;
+                            background: root.surface;
+                            VerticalLayout {
+                                padding: 20px;
+                                spacing: 12px;
+                                Text { text: @tr("Quick actions"); color: root.ink; font-size: 18px; font-weight: 700; }
+                                Text {
+                                    text: @tr("Load the demo company to explore, or add your first employee from the Employees page. Social security defaults: employee 5%, employer 12%.");
+                                    color: root.muted;
+                                    wrap: word-wrap;
+                                }
+                                HorizontalLayout {
+                                    spacing: 12px;
+                                    Button { text: @tr("Load demo data"); primary: true; clicked => { root.load-demo(); } }
+                                    Button { text: @tr("Refresh"); clicked => { root.refresh-data(); } }
+                                    Button { text: @tr("Backup database"); clicked => { root.backup(); } }
+                                }
+                            }
+                        }
+                    }
+
+                    if root.page == 1: VerticalLayout {
+                        spacing: 14px;
+                        Text { text: @tr("Employees"); color: root.ink; font-size: 28px; font-weight: 700; }
+                        HorizontalLayout {
+                            spacing: 12px;
+                            LineEdit {
+                                text <=> root.search;
+                                placeholder-text: @tr("Search by name or code");
+                                horizontal-stretch: 1;
+                                accepted => { root.search-employees(root.search); }
+                            }
+                            Button { text: @tr("Search"); clicked => { root.search-employees(root.search); } }
+                            Button { text: @tr("Refresh"); clicked => { root.refresh-data(); } }
+                        }
+                        Rectangle {
+                            border-radius: 12px;
+                            background: root.surface;
+                            VerticalLayout {
+                                padding: 18px;
+                                spacing: 10px;
+                                Text { text: @tr("Add employee"); color: root.ink; font-size: 17px; font-weight: 700; }
+                                HorizontalLayout {
+                                    spacing: 10px;
+                                    LineEdit { text <=> root.emp-code; placeholder-text: @tr("Code (E001)"); width: 140px; }
+                                    LineEdit { text <=> root.emp-name-ar; placeholder-text: @tr("Full name (Arabic)"); horizontal-stretch: 1; }
+                                    LineEdit { text <=> root.emp-name-en; placeholder-text: @tr("Full name (English)"); horizontal-stretch: 1; }
+                                }
+                                HorizontalLayout {
+                                    spacing: 10px;
+                                    LineEdit { text <=> root.emp-salary; placeholder-text: @tr("Basic salary IQD"); horizontal-stretch: 1; }
+                                    LineEdit { text <=> root.emp-allowances; placeholder-text: @tr("Allowances IQD"); horizontal-stretch: 1; }
+                                    LineEdit { text <=> root.emp-dept; placeholder-text: @tr("Dept: HR/FIN/OPS/SALES/ADMIN"); width: 220px; }
+                                    Button {
+                                        text: @tr("Add");
+                                        primary: true;
+                                        clicked => {
+                                            root.add-employee(root.emp-code, root.emp-name-ar, root.emp-name-en,
+                                                root.emp-salary, root.emp-allowances, root.emp-dept);
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        for row in root.employees: DataRow {
+                            row: row;
+                            action: @tr("Delete");
+                            dark: root.dark;
+                            action-clicked(id) => { root.delete-employee(id); }
+                        }
+                    }
+
+                    if root.page == 2: VerticalLayout {
+                        spacing: 14px;
+                        Text { text: @tr("Attendance"); color: root.ink; font-size: 28px; font-weight: 700; }
+                        Rectangle {
+                            border-radius: 12px;
+                            background: root.surface;
+                            VerticalLayout {
+                                padding: 18px;
+                                spacing: 10px;
+                                Text { text: @tr("Record attendance (shift 08:00-16:00, 15 min grace)"); color: root.ink; font-size: 17px; font-weight: 700; }
+                                HorizontalLayout {
+                                    spacing: 10px;
+                                    LineEdit { text <=> root.att-code; placeholder-text: @tr("Employee code"); width: 160px; }
+                                    LineEdit { text <=> root.att-date; placeholder-text: @tr("Date YYYY-MM-DD"); width: 180px; }
+                                    LineEdit { text <=> root.att-in; placeholder-text: @tr("Check in HH:MM"); width: 150px; }
+                                    LineEdit { text <=> root.att-out; placeholder-text: @tr("Check out HH:MM"); width: 150px; }
+                                    Button {
+                                        text: @tr("Save");
+                                        primary: true;
+                                        clicked => { root.add-attendance(root.att-code, root.att-date, root.att-in, root.att-out); }
+                                    }
+                                }
+                            }
+                        }
+                        for row in root.attendance-rows: DataRow { row: row; action: ""; dark: root.dark; }
+                    }
+
+                    if root.page == 3: VerticalLayout {
+                        spacing: 14px;
+                        Text { text: @tr("Leave"); color: root.ink; font-size: 28px; font-weight: 700; }
+                        Rectangle {
+                            border-radius: 12px;
+                            background: root.surface;
+                            VerticalLayout {
+                                padding: 18px;
+                                spacing: 10px;
+                                Text { text: @tr("New leave request (ANNUAL 21 days / SICK / UNPAID)"); color: root.ink; font-size: 17px; font-weight: 700; }
+                                HorizontalLayout {
+                                    spacing: 10px;
+                                    LineEdit { text <=> root.leave-code; placeholder-text: @tr("Employee code"); width: 160px; }
+                                    LineEdit { text <=> root.leave-type; placeholder-text: @tr("Type"); width: 140px; }
+                                    LineEdit { text <=> root.leave-start; placeholder-text: @tr("From YYYY-MM-DD"); width: 180px; }
+                                    LineEdit { text <=> root.leave-end; placeholder-text: @tr("To YYYY-MM-DD"); width: 180px; }
+                                    Button {
+                                        text: @tr("Request");
+                                        primary: true;
+                                        clicked => { root.add-leave(root.leave-code, root.leave-type, root.leave-start, root.leave-end); }
+                                    }
+                                }
+                            }
+                        }
+                        for row in root.leave-rows: DataRow {
+                            row: row;
+                            action: @tr("Approve");
+                            dark: root.dark;
+                            action-clicked(id) => { root.approve-leave(id); }
+                        }
+                    }
+
+                    if root.page == 4: VerticalLayout {
+                        spacing: 14px;
+                        Text { text: @tr("Payroll"); color: root.ink; font-size: 28px; font-weight: 700; }
+                        Rectangle {
+                            border-radius: 12px;
+                            background: root.surface;
+                            VerticalLayout {
+                                padding: 18px;
+                                spacing: 12px;
+                                HorizontalLayout {
+                                    spacing: 12px;
+                                    Text { text: @tr("Year"); color: root.muted; vertical-alignment: center; }
+                                    SpinBox { value <=> root.payroll-year; minimum: 2020; maximum: 2100; width: 120px; }
+                                    Text { text: @tr("Month"); color: root.muted; vertical-alignment: center; }
+                                    SpinBox { value <=> root.payroll-month; minimum: 1; maximum: 12; width: 100px; }
+                                    CheckBox { text: @tr("Cash rounding to 250 IQD"); checked <=> root.cash-rounding; }
+                                }
+                                HorizontalLayout {
+                                    spacing: 12px;
+                                    Button {
+                                        text: @tr("Run payroll");
+                                        primary: true;
+                                        clicked => { root.run-payroll(root.payroll-year, root.payroll-month, root.cash-rounding); }
+                                    }
+                                    Button { text: @tr("Lock payroll"); clicked => { root.lock-payroll(); } }
+                                    Button { text: @tr("Export CSV"); clicked => { root.export-report("csv"); } }
+                                    Button { text: @tr("Export Excel"); clicked => { root.export-report("xlsx"); } }
+                                    Button { text: @tr("Bank file"); clicked => { root.export-report("bank"); } }
+                                    Button { text: @tr("Payslips (HTML)"); clicked => { root.export-report("payslips"); } }
+                                }
+                                Text { text: root.payroll-summary; color: root.ink; wrap: word-wrap; }
+                            }
+                        }
+                        for row in root.payroll-rows: DataRow { row: row; action: ""; dark: root.dark; }
+                    }
+
+                    if root.page == 5: VerticalLayout {
+                        spacing: 14px;
+                        Text { text: @tr("Loans & Advances"); color: root.ink; font-size: 28px; font-weight: 700; }
+                        Rectangle {
+                            border-radius: 12px;
+                            background: root.surface;
+                            VerticalLayout {
+                                padding: 18px;
+                                spacing: 10px;
+                                Text { text: @tr("New loan / advance (deducted monthly, capped at remaining balance)"); color: root.ink; font-size: 17px; font-weight: 700; wrap: word-wrap; }
+                                HorizontalLayout {
+                                    spacing: 10px;
+                                    LineEdit { text <=> root.loan-code; placeholder-text: @tr("Employee code"); width: 160px; }
+                                    LineEdit { text <=> root.loan-principal; placeholder-text: @tr("Principal IQD"); horizontal-stretch: 1; }
+                                    LineEdit { text <=> root.loan-installment; placeholder-text: @tr("Monthly installment IQD"); horizontal-stretch: 1; }
+                                    Button {
+                                        text: @tr("Add loan");
+                                        primary: true;
+                                        clicked => { root.add-loan(root.loan-code, root.loan-principal, root.loan-installment); }
+                                    }
+                                }
+                            }
+                        }
+                        for row in root.loan-rows: DataRow { row: row; action: ""; dark: root.dark; }
+                    }
+
+                    if root.page == 6: VerticalLayout {
+                        spacing: 14px;
+                        Text { text: @tr("Settings"); color: root.ink; font-size: 28px; font-weight: 700; }
+                        Rectangle {
+                            border-radius: 12px;
+                            background: root.surface;
+                            VerticalLayout {
+                                padding: 18px;
+                                spacing: 12px;
+                                Text { text: @tr("Company"); color: root.ink; font-size: 17px; font-weight: 700; }
+                                HorizontalLayout {
+                                    spacing: 10px;
+                                    LineEdit { text <=> root.company-edit; placeholder-text: @tr("Company name"); horizontal-stretch: 1; }
+                                    Button { text: @tr("Save"); primary: true; clicked => { root.save-company(root.company-edit); } }
+                                }
+                                HorizontalLayout {
+                                    spacing: 12px;
+                                    Button { text: "العربية / English"; clicked => { root.toggle-language(); } }
+                                    Button { text: @tr("Theme"); clicked => { root.toggle-theme(); } }
+                                    Button { text: @tr("Backup database"); clicked => { root.backup(); } }
+                                    Button { text: @tr("Load demo data"); clicked => { root.load-demo(); } }
+                                }
+                                Text {
+                                    text: @tr("Compliance defaults (Iraq private sector): employee social security 5%, employer 12%, annual leave 21 days, standard day 8 hours. Verify current law before filing.");
+                                    color: root.muted;
+                                    wrap: word-wrap;
+                                }
+                            }
+                        }
+                        Rectangle {
+                            border-radius: 12px;
+                            background: root.surface;
+                            VerticalLayout {
+                                padding: 18px;
+                                spacing: 10px;
+                                Text { text: @tr("Change admin password"); color: root.ink; font-size: 17px; font-weight: 700; }
+                                HorizontalLayout {
+                                    spacing: 10px;
+                                    LineEdit { text <=> root.current-pass; placeholder-text: @tr("Current password"); input-type: password; horizontal-stretch: 1; }
+                                    LineEdit { text <=> root.new-pass; placeholder-text: @tr("New password (min 8)"); input-type: password; horizontal-stretch: 1; }
+                                    Button {
+                                        text: @tr("Change");
+                                        primary: true;
+                                        clicked => { root.change-password(root.current-pass, root.new-pass); }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // Login overlay
+    if !root.logged-in: Rectangle {
+        width: parent.width;
+        height: parent.height;
+        background: #0c1a24;
+        Rectangle {
+            x: (parent.width - 430px) / 2;
+            y: (parent.height - 460px) / 2;
+            width: 430px;
+            height: 460px;
+            border-radius: 16px;
+            background: #ffffff;
+            VerticalLayout {
+                padding: 34px;
+                spacing: 14px;
+                Text { text: "Supra HR"; color: #14202b; font-size: 32px; font-weight: 700; }
+                Text { text: @tr("Iraqi HR & Payroll"); color: #64748b; font-size: 15px; }
+                Rectangle { height: 8px; }
+                LineEdit {
+                    text <=> root.login-user;
+                    placeholder-text: @tr("Username");
+                    height: 42px;
+                }
+                LineEdit {
+                    text <=> root.login-pass;
+                    placeholder-text: @tr("Password");
+                    input-type: password;
+                    height: 42px;
+                    accepted => { root.login(root.login-user, root.login-pass); }
+                }
+                Button {
+                    text: @tr("Log in");
+                    primary: true;
+                    height: 44px;
+                    clicked => { root.login(root.login-user, root.login-pass); }
+                }
+                Button { text: "العربية / English"; clicked => { root.toggle-language(); } }
+                Text {
+                    text: @tr("First run: admin / Admin@123 — change it in Settings.");
+                    color: #94a3b8;
+                    font-size: 12px;
+                    wrap: word-wrap;
+                }
+                Text { text: root.status; color: #dc2626; font-size: 13px; wrap: word-wrap; }
+            }
+        }
+    }
+}

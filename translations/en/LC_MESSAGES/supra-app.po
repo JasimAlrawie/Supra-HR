@@ -1,0 +1,274 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: supra-app 0.1.0\n"
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgctxt "MainWindow"
+msgid "Add"
+msgstr "Add"
+
+msgctxt "MainWindow"
+msgid "Add employee"
+msgstr "Add employee"
+
+msgctxt "MainWindow"
+msgid "Add loan"
+msgstr "Add loan"
+
+msgctxt "MainWindow"
+msgid "Allowances IQD"
+msgstr "Allowances IQD"
+
+msgctxt "MainWindow"
+msgid "Approve"
+msgstr "Approve"
+
+msgctxt "MainWindow"
+msgid "Attendance"
+msgstr "Attendance"
+
+msgctxt "MainWindow"
+msgid "Backup database"
+msgstr "Backup database"
+
+msgctxt "MainWindow"
+msgid "Bank file"
+msgstr "Bank file"
+
+msgctxt "MainWindow"
+msgid "Basic salary IQD"
+msgstr "Basic salary IQD"
+
+msgctxt "MainWindow"
+msgid "Cash rounding to 250 IQD"
+msgstr "Cash rounding to 250 IQD"
+
+msgctxt "MainWindow"
+msgid "Change"
+msgstr "Change"
+
+msgctxt "MainWindow"
+msgid "Change admin password"
+msgstr "Change admin password"
+
+msgctxt "MainWindow"
+msgid "Check in HH:MM"
+msgstr "Check in HH:MM"
+
+msgctxt "MainWindow"
+msgid "Check out HH:MM"
+msgstr "Check out HH:MM"
+
+msgctxt "MainWindow"
+msgid "Code (E001)"
+msgstr "Code (E001)"
+
+msgctxt "MainWindow"
+msgid "Company"
+msgstr "Company"
+
+msgctxt "MainWindow"
+msgid "Company name"
+msgstr "Company name"
+
+msgctxt "MainWindow"
+msgid "Compliance defaults (Iraq private sector): employee social security 5%, employer 12%, annual leave 21 days, standard day 8 hours. Verify current law before filing."
+msgstr "Compliance defaults (Iraq private sector): employee social security 5%, employer 12%, annual leave 21 days, standard day 8 hours. Verify current law before filing."
+
+msgctxt "MainWindow"
+msgid "Current password"
+msgstr "Current password"
+
+msgctxt "MainWindow"
+msgid "Dashboard"
+msgstr "Dashboard"
+
+msgctxt "MainWindow"
+msgid "Date YYYY-MM-DD"
+msgstr "Date YYYY-MM-DD"
+
+msgctxt "MainWindow"
+msgid "Delete"
+msgstr "Delete"
+
+msgctxt "MainWindow"
+msgid "Dept: HR/FIN/OPS/SALES/ADMIN"
+msgstr "Dept: HR/FIN/OPS/SALES/ADMIN"
+
+msgctxt "MainWindow"
+msgid "Employee code"
+msgstr "Employee code"
+
+msgctxt "MainWindow"
+msgid "Employees"
+msgstr "Employees"
+
+msgctxt "MainWindow"
+msgid "Estimated payroll (IQD)"
+msgstr "Estimated payroll (IQD)"
+
+msgctxt "MainWindow"
+msgid "Export CSV"
+msgstr "Export CSV"
+
+msgctxt "MainWindow"
+msgid "Export Excel"
+msgstr "Export Excel"
+
+msgctxt "MainWindow"
+msgid "First run: admin / Admin@123 — change it in Settings."
+msgstr "First run: admin / Admin@123 — change it in Settings."
+
+msgctxt "MainWindow"
+msgid "From YYYY-MM-DD"
+msgstr "From YYYY-MM-DD"
+
+msgctxt "MainWindow"
+msgid "Full name (Arabic)"
+msgstr "Full name (Arabic)"
+
+msgctxt "MainWindow"
+msgid "Full name (English)"
+msgstr "Full name (English)"
+
+msgctxt "MainWindow"
+msgid "Iraqi HR & Payroll"
+msgstr "Iraqi HR & Payroll"
+
+msgctxt "MainWindow"
+msgid "Leave"
+msgstr "Leave"
+
+msgctxt "MainWindow"
+msgid "Load demo data"
+msgstr "Load demo data"
+
+msgctxt "MainWindow"
+msgid "Load the demo company to explore, or add your first employee from the Employees page. Social security defaults: employee 5%, employer 12%."
+msgstr "Load the demo company to explore, or add your first employee from the Employees page. Social security defaults: employee 5%, employer 12%."
+
+msgctxt "MainWindow"
+msgid "Loans & Advances"
+msgstr "Loans & Advances"
+
+msgctxt "MainWindow"
+msgid "Lock payroll"
+msgstr "Lock payroll"
+
+msgctxt "MainWindow"
+msgid "Log in"
+msgstr "Log in"
+
+msgctxt "MainWindow"
+msgid "Log out"
+msgstr "Log out"
+
+msgctxt "MainWindow"
+msgid "Month"
+msgstr "Month"
+
+msgctxt "MainWindow"
+msgid "Monthly installment IQD"
+msgstr "Monthly installment IQD"
+
+msgctxt "MainWindow"
+msgid "New leave request (ANNUAL 21 days / SICK / UNPAID)"
+msgstr "New leave request (ANNUAL 21 days / SICK / UNPAID)"
+
+msgctxt "MainWindow"
+msgid "New loan / advance (deducted monthly, capped at remaining balance)"
+msgstr "New loan / advance (deducted monthly, capped at remaining balance)"
+
+msgctxt "MainWindow"
+msgid "New password (min 8)"
+msgstr "New password (min 8)"
+
+msgctxt "MainWindow"
+msgid "Password"
+msgstr "Password"
+
+msgctxt "MainWindow"
+msgid "Payroll"
+msgstr "Payroll"
+
+msgctxt "MainWindow"
+msgid "Payslips (HTML)"
+msgstr "Payslips (HTML)"
+
+msgctxt "MainWindow"
+msgid "Pending leave requests"
+msgstr "Pending leave requests"
+
+msgctxt "MainWindow"
+msgid "Present today"
+msgstr "Present today"
+
+msgctxt "MainWindow"
+msgid "Principal IQD"
+msgstr "Principal IQD"
+
+msgctxt "MainWindow"
+msgid "Quick actions"
+msgstr "Quick actions"
+
+msgctxt "MainWindow"
+msgid "Record attendance (shift 08:00-16:00, 15 min grace)"
+msgstr "Record attendance (shift 08:00-16:00, 15 min grace)"
+
+msgctxt "MainWindow"
+msgid "Refresh"
+msgstr "Refresh"
+
+msgctxt "MainWindow"
+msgid "Request"
+msgstr "Request"
+
+msgctxt "MainWindow"
+msgid "Run payroll"
+msgstr "Run payroll"
+
+msgctxt "MainWindow"
+msgid "Save"
+msgstr "Save"
+
+msgctxt "MainWindow"
+msgid "Search"
+msgstr "Search"
+
+msgctxt "MainWindow"
+msgid "Search by name or code"
+msgstr "Search by name or code"
+
+msgctxt "MainWindow"
+msgid "Settings"
+msgstr "Settings"
+
+msgctxt "MainWindow"
+msgid "Supra HR"
+msgstr "Supra HR"
+
+msgctxt "MainWindow"
+msgid "Theme"
+msgstr "Theme"
+
+msgctxt "MainWindow"
+msgid "To YYYY-MM-DD"
+msgstr "To YYYY-MM-DD"
+
+msgctxt "MainWindow"
+msgid "Total employees"
+msgstr "Total employees"
+
+msgctxt "MainWindow"
+msgid "Type"
+msgstr "Type"
+
+msgctxt "MainWindow"
+msgid "Username"
+msgstr "Username"
+
+msgctxt "MainWindow"
+msgid "Year"
+msgstr "Year"

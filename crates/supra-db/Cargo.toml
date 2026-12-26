@@ -1,0 +1,17 @@
+[package]
+name = "supra-db"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+supra-core = { path = "../supra-core" }
+supra-i18n = { path = "../supra-i18n" }
+rusqlite.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+uuid.workspace = true
+argon2.workspace = true
+chrono.workspace = true
+thiserror.workspace = true

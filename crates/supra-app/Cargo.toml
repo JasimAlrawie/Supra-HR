@@ -1,0 +1,31 @@
+[package]
+name = "supra-app"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Supra HR - Arabic-first Iraqi HR and payroll desktop app"
+
+[[bin]]
+name = "supra-hr"
+path = "src/main.rs"
+
+[features]
+# Optional Skia renderer (heavier build). Default FemtoVG keeps the
+# Windows CI build fast and reliable; Arabic shaping is handled by
+# Slint's text layout either way. Build with: --features skia
+skia = ["slint/renderer-skia"]
+
+[dependencies]
+supra-core = { path = "../supra-core" }
+supra-i18n = { path = "../supra-i18n" }
+supra-db = { path = "../supra-db" }
+supra-reports = { path = "../supra-reports" }
+slint.workspace = true
+chrono.workspace = true
+
+[build-dependencies]
+slint-build.workspace = true
+
+[target.'cfg(windows)'.build-dependencies]
+winresource = "0.1"
