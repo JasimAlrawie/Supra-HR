@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.1
+- Fix Windows CI build: enable `rand_core/getrandom` so `OsRng` resolves
+  for Argon2 salt generation; remove unused `supra-i18n` dependency
+  from `supra-db`.
+
 ## 0.1.0
 - Initial release: Arabic-first RTL Slint UI with runtime ar/en switching.
 - Employees, attendance, leave, loans, payroll run/lock with Iraqi SS
