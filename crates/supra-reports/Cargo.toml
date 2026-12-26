@@ -1,0 +1,12 @@
+[package]
+name = "supra-reports"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+supra-core.workspace = true
+supra-i18n.workspace = true
+csv.workspace = true
+rust_xlsxwriter.workspace = true
+thiserror.workspace = true

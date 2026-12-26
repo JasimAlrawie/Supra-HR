@@ -1,0 +1,23 @@
+[package]
+name = "supra-app"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+supra-core.workspace = true
+supra-db.workspace = true
+supra-i18n.workspace = true
+supra-reports.workspace = true
+anyhow.workspace = true
+chrono.workspace = true
+crossbeam-channel.workspace = true
+directories.workspace = true
+rfd.workspace = true
+slint.workspace = true
+tracing.workspace = true
+tracing-appender.workspace = true
+tracing-subscriber.workspace = true
+
+[build-dependencies]
+slint-build.workspace = true

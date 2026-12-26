@@ -1,0 +1,605 @@
+import { Button, LineEdit, ListView, VerticalBox, HorizontalBox, CheckBox, ScrollView } from "std-widgets.slint";
+import { Theme } from "theme.slint";
+
+export { Theme }
+
+export struct EmployeeRow {
+    id: string,
+    code: string,
+    name: string,
+    department: string,
+    salary: string,
+    status: string,
+}
+
+export struct PayrollRow {
+    code: string,
+    name: string,
+    gross: string,
+    deductions: string,
+    net: string,
+    anomaly: string,
+}
+
+component KpiCard inherits Rectangle {
+    in property <string> label;
+    in property <string> value;
+    in property <color> accent: Theme.brand-primary;
+
+    background: Theme.bg-surface;
+    border-radius: 10px;
+    border-width: 1px;
+    border-color: Theme.border-subtle;
+    min-height: 92px;
+
+    VerticalLayout {
+        padding: 16px;
+        spacing: 6px;
+        Rectangle {
+            width: 28px;
+            height: 4px;
+            border-radius: 2px;
+            background: root.accent;
+        }
+        Text {
+            text: root.label;
+            font-size: 12px;
+            color: Theme.text-secondary;
+            horizontal-alignment: Theme.is-rtl ? right : left;
+        }
+        Text {
+            text: root.value;
+            font-size: 22px;
+            font-weight: 700;
+            color: Theme.text-primary;
+            horizontal-alignment: Theme.is-rtl ? right : left;
+        }
+    }
+}
+
+component NavButton inherits Rectangle {
+    in property <string> label;
+    in property <bool> active;
+    callback clicked;
+
+    height: 42px;
+    border-radius: 8px;
+    background: root.active ? Theme.brand-primary : (touch.has-hover ? #1E3246 : transparent);
+
+    touch := TouchArea {
+        clicked => { root.clicked(); }
+    }
+
+    HorizontalLayout {
+        padding-left: 14px;
+        padding-right: 14px;
+        alignment: Theme.is-rtl ? end : start;
+        Text {
+            text: root.label;
+            color: root.active ? #FFFFFF : #CBD5E1;
+            font-size: 14px;
+            font-weight: root.active ? 600 : 400;
+            vertical-alignment: center;
+        }
+    }
+}
+
+export component MainWindow inherits Window {
+    title: @tr("Supra HR");
+    min-width: 1280px;
+    min-height: 720px;
+    preferred-width: 1440px;
+    preferred-height: 900px;
+    background: Theme.bg-canvas;
+
+    // Auth & Navigation State
+    in-out property <bool> is-authenticated: false;
+    in-out property <int> active-page: 0; // 0=Dashboard, 1=Employees, 2=Payroll, 3=Settings
+    in-out property <string> toast-message: "";
+    in-out property <string> auth-error: "";
+    in-out property <string> current-user: "";
+
+    // Login Form
+    in-out property <string> login-username: "admin";
+    in-out property <string> login-password: "";
+
+    // Dashboard KPIs
+    in-out property <string> kpi-active-employees: "0";
+    in-out property <string> kpi-present-today: "0";
+    in-out property <string> kpi-absent-late: "0";
+    in-out property <string> kpi-pending-leaves: "0";
+    in-out property <string> kpi-est-payroll: "0";
+    in-out property <string> kpi-active-loans: "0";
+
+    // Employees View
+    in-out property <string> employee-search: "";
+    in-out property <[EmployeeRow]> employees: [];
+    in-out property <bool> show-add-employee: false;
+    in-out property <string> new-emp-code: "";
+    in-out property <string> new-emp-name-ar: "";
+    in-out property <string> new-emp-name-en: "";
+    in-out property <string> new-emp-nid: "";
+    in-out property <string> new-emp-phone: "";
+    in-out property <string> new-emp-salary: "1000000";
+    in-out property <bool> new-emp-ss: true;
+
+    // Payroll View
+    in-out property <string> payroll-period-label: "-";
+    in-out property <string> payroll-total-gross: "0";
+    in-out property <string> payroll-total-deduct: "0";
+    in-out property <string> payroll-total-net: "0";
+    in-out property <string> payroll-status-label: "-";
+    in-out property <[PayrollRow]> payroll-items: [];
+
+    // Settings / Compliance Profile
+    in-out property <string> cfg-company-ar: "";
+    in-out property <string> cfg-company-en: "";
+    in-out property <string> cfg-emp-ss-bps: "500";
+    in-out property <string> cfg-er-ss-bps: "1200";
+    in-out property <string> cfg-cash-unit: "250";
+    in-out property <string> cfg-usd-rate: "1310";
+    in-out property <bool> cfg-eastern-digits: false;
+
+    // Callbacks handled on Rust background worker thread
+    callback login-submitted(string, string);
+    callback toggle-language();
+    callback toggle-theme();
+    callback search-employees(string);
+    callback submit-new-employee(string, string, string, string, string, string, bool);
+    callback run-payroll-clicked();
+    callback export-xlsx-clicked();
+    callback export-csv-clicked();
+    callback backup-db-clicked();
+    callback save-settings-clicked(string, string, string, string, string, string, bool);
+
+    // ==================== LOGIN VIEW ====================
+    if !root.is-authenticated: Rectangle {
+        background: Theme.bg-canvas;
+        Rectangle {
+            width: 420px;
+            height: 410px;
+            background: Theme.bg-surface;
+            border-radius: 14px;
+            border-width: 1px;
+            border-color: Theme.border-subtle;
+            x: (parent.width - self.width) / 2;
+            y: (parent.height - self.height) / 2;
+
+            VerticalLayout {
+                padding: 28px;
+                spacing: 14px;
+                Text {
+                    text: @tr("Supra HR");
+                    font-size: 26px;
+                    font-weight: 700;
+                    color: Theme.brand-primary;
+                    horizontal-alignment: center;
+                }
+                Text {
+                    text: @tr("Sign In");
+                    font-size: 16px;
+                    color: Theme.text-secondary;
+                    horizontal-alignment: center;
+                }
+                LineEdit {
+                    placeholder-text: @tr("Username");
+                    text <=> root.login-username;
+                }
+                LineEdit {
+                    placeholder-text: @tr("Password");
+                    input-type: InputType.password;
+                    text <=> root.login-password;
+                    accepted => {
+                        root.login-submitted(root.login-username, root.login-password);
+                    }
+                }
+                if root.auth-error != "": Text {
+                    text: root.auth-error;
+                    color: Theme.status-danger;
+                    font-size: 12px;
+                    horizontal-alignment: center;
+                }
+                Button {
+                    text: @tr("Sign In");
+                    primary: true;
+                    clicked => {
+                        root.login-submitted(root.login-username, root.login-password);
+                    }
+                }
+                HorizontalLayout {
+                    spacing: 8px;
+                    alignment: center;
+                    Button {
+                        text: Theme.is-rtl ? "English" : "العربية";
+                        clicked => { root.toggle-language(); }
+                    }
+                    Button {
+                        text: Theme.is-dark ? @tr("Light Mode") : @tr("Dark Mode");
+                        clicked => { root.toggle-theme(); }
+                    }
+                }
+            }
+        }
+    }
+
+    // ==================== MAIN APP SHELL ====================
+    if root.is-authenticated: HorizontalLayout {
+        // Sidebar on LEFT in LTR mode
+        if !Theme.is-rtl: Rectangle {
+            width: 240px;
+            background: Theme.bg-sidebar;
+            VerticalLayout {
+                padding: 16px;
+                spacing: 8px;
+                Text {
+                    text: @tr("Supra HR");
+                    color: #FFFFFF;
+                    font-size: 20px;
+                    font-weight: 700;
+                    horizontal-alignment: left;
+                }
+                Rectangle { height: 12px; }
+                NavButton { label: @tr("Dashboard"); active: root.active-page == 0; clicked => { root.active-page = 0; } }
+                NavButton { label: @tr("Employees"); active: root.active-page == 1; clicked => { root.active-page = 1; } }
+                NavButton { label: @tr("Payroll"); active: root.active-page == 2; clicked => { root.active-page = 2; } }
+                NavButton { label: @tr("Settings"); active: root.active-page == 3; clicked => { root.active-page = 3; } }
+                Rectangle { vertical-stretch: 1; }
+                Text {
+                    text: root.current-user;
+                    color: #94A3B8;
+                    font-size: 12px;
+                }
+            }
+        }
+
+        // Main content column
+        VerticalLayout {
+            horizontal-stretch: 1;
+
+            // Topbar
+            Rectangle {
+                height: 60px;
+                background: Theme.bg-surface;
+                border-width: 1px;
+                border-color: Theme.border-subtle;
+                HorizontalLayout {
+                    padding-left: 20px;
+                    padding-right: 20px;
+                    spacing: 12px;
+                    alignment: space-between;
+                    Text {
+                        text: root.active-page == 0 ? @tr("Dashboard") :
+                              root.active-page == 1 ? @tr("Employees") :
+                              root.active-page == 2 ? @tr("Payroll") : @tr("Settings");
+                        font-size: 18px;
+                        font-weight: 700;
+                        color: Theme.text-primary;
+                        vertical-alignment: center;
+                    }
+                    HorizontalLayout {
+                        spacing: 8px;
+                        if root.toast-message != "": Text {
+                            text: root.toast-message;
+                            color: Theme.brand-primary;
+                            font-size: 12px;
+                            vertical-alignment: center;
+                        }
+                        Button {
+                            text: Theme.is-rtl ? "English" : "العربية";
+                            clicked => { root.toggle-language(); }
+                        }
+                        Button {
+                            text: Theme.is-dark ? @tr("Light Mode") : @tr("Dark Mode");
+                            clicked => { root.toggle-theme(); }
+                        }
+                    }
+                }
+            }
+
+            // Active page content
+            Rectangle {
+                vertical-stretch: 1;
+                background: Theme.bg-canvas;
+
+                // ---------- PAGE 0: DASHBOARD ----------
+                if root.active-page == 0: ScrollView {
+                    VerticalLayout {
+                        padding: 24px;
+                        spacing: 20px;
+
+                        HorizontalLayout {
+                            spacing: 16px;
+                            KpiCard { label: @tr("Active Employees"); value: root.kpi-active-employees; accent: Theme.brand-primary; }
+                            KpiCard { label: @tr("Present Today"); value: root.kpi-present-today; accent: Theme.status-success; }
+                            KpiCard { label: @tr("Absent / Late"); value: root.kpi-absent-late; accent: Theme.status-warning; }
+                            KpiCard { label: @tr("Pending Leaves"); value: root.kpi-pending-leaves; accent: Theme.status-info; }
+                        }
+                        HorizontalLayout {
+                            spacing: 16px;
+                            KpiCard { label: @tr("Estimated Payroll"); value: root.kpi-est-payroll; accent: Theme.brand-accent; }
+                            KpiCard { label: @tr("Active Loans"); value: root.kpi-active-loans; accent: Theme.status-danger; }
+                        }
+
+                        HorizontalLayout {
+                            spacing: 12px;
+                            Button {
+                                text: @tr("Add Employee");
+                                primary: true;
+                                clicked => {
+                                    root.active-page = 1;
+                                    root.show-add-employee = true;
+                                }
+                            }
+                            Button {
+                                text: @tr("Run Payroll");
+                                clicked => {
+                                    root.active-page = 2;
+                                    root.run-payroll-clicked();
+                                }
+                            }
+                            Button {
+                                text: @tr("Backup Database");
+                                clicked => { root.backup-db-clicked(); }
+                            }
+                        }
+                    }
+                }
+
+                // ---------- PAGE 1: EMPLOYEES ----------
+                if root.active-page == 1: VerticalLayout {
+                    padding: 24px;
+                    spacing: 14px;
+
+                    HorizontalLayout {
+                        spacing: 12px;
+                        LineEdit {
+                            horizontal-stretch: 1;
+                            placeholder-text: @tr("Search employees...");
+                            text <=> root.employee-search;
+                            edited(val) => { root.search-employees(val); }
+                        }
+                        Button {
+                            text: @tr("Add Employee");
+                            primary: true;
+                            clicked => { root.show-add-employee = !root.show-add-employee; }
+                        }
+                    }
+
+                    if root.show-add-employee: Rectangle {
+                        background: Theme.bg-surface;
+                        border-radius: 10px;
+                        border-width: 1px;
+                        border-color: Theme.border-subtle;
+                        VerticalLayout {
+                            padding: 16px;
+                            spacing: 10px;
+                            HorizontalLayout {
+                                spacing: 10px;
+                                LineEdit { placeholder-text: @tr("Code"); text <=> root.new-emp-code; }
+                                LineEdit { placeholder-text: @tr("Full Name") + " (AR)"; text <=> root.new-emp-name-ar; }
+                                LineEdit { placeholder-text: @tr("Full Name") + " (EN)"; text <=> root.new-emp-name-en; }
+                            }
+                            HorizontalLayout {
+                                spacing: 10px;
+                                LineEdit { placeholder-text: "National ID (12 digits)"; text <=> root.new-emp-nid; }
+                                LineEdit { placeholder-text: "Phone"; text <=> root.new-emp-phone; }
+                                LineEdit { placeholder-text: @tr("Basic Salary") + " (IQD)"; text <=> root.new-emp-salary; }
+                                CheckBox { text: "SS"; checked <=> root.new-emp-ss; }
+                                Button {
+                                    text: @tr("Save Settings");
+                                    primary: true;
+                                    clicked => {
+                                        root.submit-new-employee(
+                                            root.new-emp-code,
+                                            root.new-emp-name-ar,
+                                            root.new-emp-name-en,
+                                            root.new-emp-nid,
+                                            root.new-emp-phone,
+                                            root.new-emp-salary,
+                                            root.new-emp-ss
+                                        );
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    Rectangle {
+                        vertical-stretch: 1;
+                        background: Theme.bg-surface;
+                        border-radius: 10px;
+                        border-width: 1px;
+                        border-color: Theme.border-subtle;
+
+                        VerticalLayout {
+                            padding: 8px;
+                            HorizontalLayout {
+                                padding: 8px;
+                                Text { text: @tr("Code"); font-weight: 700; color: Theme.text-secondary; horizontal-stretch: 1; }
+                                Text { text: @tr("Full Name"); font-weight: 700; color: Theme.text-secondary; horizontal-stretch: 2; }
+                                Text { text: @tr("Department"); font-weight: 700; color: Theme.text-secondary; horizontal-stretch: 1; }
+                                Text { text: @tr("Basic Salary"); font-weight: 700; color: Theme.text-secondary; horizontal-stretch: 1; }
+                                Text { text: @tr("Status"); font-weight: 700; color: Theme.text-secondary; horizontal-stretch: 1; }
+                            }
+                            ListView {
+                                vertical-stretch: 1;
+                                for emp in root.employees: Rectangle {
+                                    height: 40px;
+                                    border-width: 1px;
+                                    border-color: Theme.border-subtle;
+                                    HorizontalLayout {
+                                        padding-left: 8px;
+                                        padding-right: 8px;
+                                        Text { text: emp.code; color: Theme.text-primary; vertical-alignment: center; horizontal-stretch: 1; }
+                                        Text { text: emp.name; color: Theme.text-primary; vertical-alignment: center; horizontal-stretch: 2; }
+                                        Text { text: emp.department; color: Theme.text-secondary; vertical-alignment: center; horizontal-stretch: 1; }
+                                        Text { text: emp.salary; color: Theme.brand-primary; vertical-alignment: center; horizontal-stretch: 1; }
+                                        Text { text: emp.status; color: Theme.status-success; vertical-alignment: center; horizontal-stretch: 1; }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // ---------- PAGE 2: PAYROLL ----------
+                if root.active-page == 2: VerticalLayout {
+                    padding: 24px;
+                    spacing: 14px;
+
+                    HorizontalLayout {
+                        spacing: 12px;
+                        KpiCard { label: @tr("Gross Pay"); value: root.payroll-total-gross; accent: Theme.status-info; }
+                        KpiCard { label: @tr("Deductions"); value: root.payroll-total-deduct; accent: Theme.status-warning; }
+                        KpiCard { label: @tr("Net Pay"); value: root.payroll-total-net; accent: Theme.brand-primary; }
+                    }
+
+                    HorizontalLayout {
+                        spacing: 12px;
+                        Button { text: @tr("Run Payroll"); primary: true; clicked => { root.run-payroll-clicked(); } }
+                        Button { text: @tr("Export Excel"); clicked => { root.export-xlsx-clicked(); } }
+                        Button { text: @tr("Export CSV"); clicked => { root.export-csv-clicked(); } }
+                        Rectangle { horizontal-stretch: 1; }
+                        Text { text: root.payroll-period-label; color: Theme.text-secondary; vertical-alignment: center; }
+                        Text { text: root.payroll-status-label; color: Theme.brand-accent; font-weight: 700; vertical-alignment: center; }
+                    }
+
+                    Rectangle {
+                        vertical-stretch: 1;
+                        background: Theme.bg-surface;
+                        border-radius: 10px;
+                        border-width: 1px;
+                        border-color: Theme.border-subtle;
+                        VerticalLayout {
+                            padding: 8px;
+                            HorizontalLayout {
+                                padding: 8px;
+                                Text { text: @tr("Code"); font-weight: 700; color: Theme.text-secondary; horizontal-stretch: 1; }
+                                Text { text: @tr("Full Name"); font-weight: 700; color: Theme.text-secondary; horizontal-stretch: 2; }
+                                Text { text: @tr("Gross Pay"); font-weight: 700; color: Theme.text-secondary; horizontal-stretch: 1; }
+                                Text { text: @tr("Deductions"); font-weight: 700; color: Theme.text-secondary; horizontal-stretch: 1; }
+                                Text { text: @tr("Net Pay"); font-weight: 700; color: Theme.text-secondary; horizontal-stretch: 1; }
+                            }
+                            ListView {
+                                vertical-stretch: 1;
+                                for row in root.payroll-items: Rectangle {
+                                    height: 40px;
+                                    border-width: 1px;
+                                    border-color: Theme.border-subtle;
+                                    HorizontalLayout {
+                                        padding-left: 8px;
+                                        padding-right: 8px;
+                                        Text { text: row.code; color: Theme.text-primary; vertical-alignment: center; horizontal-stretch: 1; }
+                                        Text { text: row.name; color: Theme.text-primary; vertical-alignment: center; horizontal-stretch: 2; }
+                                        Text { text: row.gross; color: Theme.text-secondary; vertical-alignment: center; horizontal-stretch: 1; }
+                                        Text { text: row.deductions; color: Theme.status-warning; vertical-alignment: center; horizontal-stretch: 1; }
+                                        Text { text: row.net; color: Theme.brand-primary; font-weight: 700; vertical-alignment: center; horizontal-stretch: 1; }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // ---------- PAGE 3: SETTINGS ----------
+                if root.active-page == 3: ScrollView {
+                    VerticalLayout {
+                        padding: 24px;
+                        spacing: 14px;
+                        Rectangle {
+                            background: Theme.bg-surface;
+                            border-radius: 10px;
+                            border-width: 1px;
+                            border-color: Theme.border-subtle;
+                            VerticalLayout {
+                                padding: 20px;
+                                spacing: 12px;
+                                Text { text: "Company Name (AR)"; font-size: 12px; color: Theme.text-secondary; }
+                                LineEdit { text <=> root.cfg-company-ar; }
+                                Text { text: "Company Name (EN)"; font-size: 12px; color: Theme.text-secondary; }
+                                LineEdit { text <=> root.cfg-company-en; }
+                                HorizontalLayout {
+                                    spacing: 12px;
+                                    VerticalLayout {
+                                        Text { text: "Employee SS (bps, 500 = 5%)"; font-size: 12px; color: Theme.text-secondary; }
+                                        LineEdit { text <=> root.cfg-emp-ss-bps; }
+                                    }
+                                    VerticalLayout {
+                                        Text { text: "Employer SS (bps, 1200 = 12%)"; font-size: 12px; color: Theme.text-secondary; }
+                                        LineEdit { text <=> root.cfg-er-ss-bps; }
+                                    }
+                                }
+                                HorizontalLayout {
+                                    spacing: 12px;
+                                    VerticalLayout {
+                                        Text { text: "Cash Rounding Unit (1 or 250 IQD)"; font-size: 12px; color: Theme.text-secondary; }
+                                        LineEdit { text <=> root.cfg-cash-unit; }
+                                    }
+                                    VerticalLayout {
+                                        Text { text: "USD Reference Rate (IQD)"; font-size: 12px; color: Theme.text-secondary; }
+                                        LineEdit { text <=> root.cfg-usd-rate; }
+                                    }
+                                }
+                                CheckBox {
+                                    text: "Use Eastern Arabic-Indic digits (٠-٩)";
+                                    checked <=> root.cfg-eastern-digits;
+                                }
+                                HorizontalLayout {
+                                    spacing: 12px;
+                                    Button {
+                                        text: @tr("Save Settings");
+                                        primary: true;
+                                        clicked => {
+                                            root.save-settings-clicked(
+                                                root.cfg-company-ar,
+                                                root.cfg-company-en,
+                                                root.cfg-emp-ss-bps,
+                                                root.cfg-er-ss-bps,
+                                                root.cfg-cash-unit,
+                                                root.cfg-usd-rate,
+                                                root.cfg-eastern-digits
+                                            );
+                                        }
+                                    }
+                                    Button {
+                                        text: @tr("Backup Database");
+                                        clicked => { root.backup-db-clicked(); }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // Sidebar on RIGHT in RTL mode
+        if Theme.is-rtl: Rectangle {
+            width: 240px;
+            background: Theme.bg-sidebar;
+            VerticalLayout {
+                padding: 16px;
+                spacing: 8px;
+                Text {
+                    text: @tr("Supra HR");
+                    color: #FFFFFF;
+                    font-size: 20px;
+                    font-weight: 700;
+                    horizontal-alignment: right;
+                }
+                Rectangle { height: 12px; }
+                NavButton { label: @tr("Dashboard"); active: root.active-page == 0; clicked => { root.active-page = 0; } }
+                NavButton { label: @tr("Employees"); active: root.active-page == 1; clicked => { root.active-page = 1; } }
+                NavButton { label: @tr("Payroll"); active: root.active-page == 2; clicked => { root.active-page = 2; } }
+                NavButton { label: @tr("Settings"); active: root.active-page == 3; clicked => { root.active-page = 3; } }
+                Rectangle { vertical-stretch: 1; }
+                Text {
+                    text: root.current-user;
+                    color: #94A3B8;
+                    font-size: 12px;
+                    horizontal-alignment: right;
+                }
+            }
+        }
+    }
+}

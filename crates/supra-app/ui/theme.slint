@@ -1,0 +1,17 @@
+export global Theme {
+    in-out property <bool> is-dark: false;
+    in-out property <bool> is-rtl: true;
+
+    out property <color> bg-canvas: is-dark ? #0F141A : #F4F6F9;
+    out property <color> bg-surface: is-dark ? #161D26 : #FFFFFF;
+    out property <color> bg-sidebar: is-dark ? #0B1117 : #0F1F2E;
+    out property <color> border-subtle: is-dark ? #263140 : #E2E8F0;
+    out property <color> text-primary: is-dark ? #F1F5F9 : #0F172A;
+    out property <color> text-secondary: is-dark ? #94A3B8 : #475569;
+    out property <color> brand-primary: is-dark ? #14B8A6 : #0F766E;
+    out property <color> brand-accent: is-dark ? #F59E0B : #D97706;
+    out property <color> status-success: is-dark ? #22C55E : #15803D;
+    out property <color> status-warning: is-dark ? #F59E0B : #B45309;
+    out property <color> status-danger: is-dark ? #EF4444 : #B91C1C;
+    out property <color> status-info: is-dark ? #38BDF8 : #0369A1;
+}

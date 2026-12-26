@@ -1,0 +1,69 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  check:
+    name: Format, Clippy & Test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+          targets: x86_64-pc-windows-msvc
+
+      - name: Cache Cargo dependencies & build artifacts
+        uses: Swatinem/rust-cache@v2
+        with:
+          cache-on-failure: false
+
+      - name: Check formatting
+        run: cargo fmt --all -- --check
+
+      - name: Run Clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings
+
+      - name: Run workspace unit & integration tests
+        run: cargo test --workspace
+
+      - name: Verify Slint translation keys exist in Arabic PO
+        shell: pwsh
+        run: |
+          $slintFiles = Get-ChildItem -Path "crates/supra-app/ui" -Filter "*.slint" -Recurse
+          $poContent = Get-Content -Path "translations/ar/LC_MESSAGES/supra-app.po" -Raw -Encoding UTF8
+          $missing = @()
+          foreach ($file in $slintFiles) {
+            $text = Get-Content -Path $file.FullName -Raw -Encoding UTF8
+            $matches = [regex]::Matches($text, '@tr\("([^"]+)"\)')
+            foreach ($m in $matches) {
+              $key = $m.Groups[1].Value
+              if (-not $poContent.Contains("msgid `"$key`"")) {
+                $missing += "$($file.Name): $key"
+              }
+            }
+          }
+          if ($missing.Count -gt 0) {
+            Write-Warning "Missing Arabic PO entries for:"
+            $missing | Sort-Object -Unique | ForEach-Object { Write-Warning "  - $_" }
+          } else {
+            Write-Host "All @tr() strings are present in Arabic PO."
+          }
