@@ -278,8 +278,20 @@ pub fn run_migrations(conn: &mut Connection) -> Result<(), DbError> {
         let titles = [
             ("MGR", "مدير", "Manager", 1_500_000_i64, 4_000_000_i64),
             ("ACC", "محاسب", "Accountant", 800_000, 1_800_000),
-            ("ENG", "مهندس برمجيات", "Software Engineer", 1_200_000, 3_500_000),
-            ("HR_OFF", "موظف موارد بشرية", "HR Officer", 750_000, 1_600_000),
+            (
+                "ENG",
+                "مهندس برمجيات",
+                "Software Engineer",
+                1_200_000,
+                3_500_000,
+            ),
+            (
+                "HR_OFF",
+                "موظف موارد بشرية",
+                "HR Officer",
+                750_000,
+                1_600_000,
+            ),
         ];
         for (code, ar, en, min_s, max_s) in titles {
             tx.execute(
@@ -313,14 +325,62 @@ pub fn run_migrations(conn: &mut Connection) -> Result<(), DbError> {
 
         // Standard pay components
         let components = [
-            ("BASIC", "الراتب الأساسي", "Basic Salary", "earning", 1, 1, 10),
+            (
+                "BASIC",
+                "الراتب الأساسي",
+                "Basic Salary",
+                "earning",
+                1,
+                1,
+                10,
+            ),
             ("ALLOWANCES", "المخصصات", "Allowances", "earning", 1, 0, 20),
             ("OVERTIME", "العمل الإضافي", "Overtime", "earning", 1, 0, 30),
-            ("UNPAID_LEAVE", "إجازة بدون راتب", "Unpaid Leave", "deduction", 0, 0, 40),
-            ("LATE_DEDUCTION", "استقطاع التأخير", "Late Deduction", "deduction", 0, 0, 50),
-            ("SS_EMPLOYEE", "الضمان الاجتماعي (الموظف)", "Social Security (Employee)", "deduction", 0, 1, 60),
-            ("LOAN_INSTALL", "قسط سلفة", "Loan Installment", "deduction", 0, 0, 70),
-            ("SS_EMPLOYER", "الضمان الاجتماعي (صاحب العمل)", "Social Security (Employer)", "employer_contribution", 0, 1, 80),
+            (
+                "UNPAID_LEAVE",
+                "إجازة بدون راتب",
+                "Unpaid Leave",
+                "deduction",
+                0,
+                0,
+                40,
+            ),
+            (
+                "LATE_DEDUCTION",
+                "استقطاع التأخير",
+                "Late Deduction",
+                "deduction",
+                0,
+                0,
+                50,
+            ),
+            (
+                "SS_EMPLOYEE",
+                "الضمان الاجتماعي (الموظف)",
+                "Social Security (Employee)",
+                "deduction",
+                0,
+                1,
+                60,
+            ),
+            (
+                "LOAN_INSTALL",
+                "قسط سلفة",
+                "Loan Installment",
+                "deduction",
+                0,
+                0,
+                70,
+            ),
+            (
+                "SS_EMPLOYER",
+                "الضمان الاجتماعي (صاحب العمل)",
+                "Social Security (Employer)",
+                "employer_contribution",
+                0,
+                1,
+                80,
+            ),
         ];
         for (code, ar, en, kind, taxable, ss_inc, sort) in components {
             tx.execute(

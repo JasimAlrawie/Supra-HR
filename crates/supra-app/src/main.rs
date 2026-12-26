@@ -146,9 +146,7 @@ fn main() -> anyhow::Result<()> {
                         ui.set_payroll_period_label(
                             format!("{}-{:02}", run.period_year, run.period_month).into(),
                         );
-                        ui.set_payroll_status_label(
-                            payroll_status_label(run.status, lang).into(),
-                        );
+                        ui.set_payroll_status_label(payroll_status_label(run.status, lang).into());
                         ui.set_payroll_total_gross(
                             format_iqd(run.total_gross_iqd, lang, profile.eastern_digits).into(),
                         );
@@ -243,11 +241,7 @@ fn main() -> anyhow::Result<()> {
         let ui_weak = ui.as_weak();
         ui.on_submit_new_employee(move |code, name_ar, name_en, nid, phone, salary, ss| {
             if let Some(ui) = ui_weak.upgrade() {
-                let parsed_salary = salary
-                    .replace(',', "")
-                    .trim()
-                    .parse::<i64>()
-                    .unwrap_or(0);
+                let parsed_salary = salary.replace(',', "").trim().parse::<i64>().unwrap_or(0);
                 let input = NewEmployeeInput {
                     employee_code: code.to_string(),
                     full_name_ar: name_ar.to_string(),

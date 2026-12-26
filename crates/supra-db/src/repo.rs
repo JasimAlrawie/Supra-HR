@@ -18,7 +18,11 @@ use crate::error::DbError;
 
 impl Database {
     /// Authenticates a local user by username and Argon2id password.
-    pub fn authenticate(&self, username: &str, password: &str) -> Result<Option<(String, String)>, DbError> {
+    pub fn authenticate(
+        &self,
+        username: &str,
+        password: &str,
+    ) -> Result<Option<(String, String)>, DbError> {
         let row: Option<(String, String, String, i64)> = self
             .conn()
             .query_row(
@@ -114,8 +118,14 @@ impl Database {
                 input.full_name_ar.trim(),
                 input.full_name_en.trim(),
                 input.gender,
-                input.national_id_no.as_deref().filter(|s| !s.trim().is_empty()),
-                input.phone_primary.as_deref().filter(|s| !s.trim().is_empty()),
+                input
+                    .national_id_no
+                    .as_deref()
+                    .filter(|s| !s.trim().is_empty()),
+                input
+                    .phone_primary
+                    .as_deref()
+                    .filter(|s| !s.trim().is_empty()),
                 default_branch,
                 input.department_id.as_deref(),
                 input.job_title_id.as_deref(),
@@ -282,7 +292,8 @@ impl Database {
         let mut comp_ids: HashMap<String, String> = HashMap::new();
         {
             let mut stmt = tx.prepare("SELECT code, id FROM pay_components")?;
-            let rows = stmt.query_map([], |r| Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?)))?;
+            let rows =
+                stmt.query_map([], |r| Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?)))?;
             for row in rows {
                 let (code, id) = row?;
                 comp_ids.insert(code, id);
@@ -427,7 +438,9 @@ impl Database {
     }
 
     /// Loads items for the latest payroll run, if one exists.
-    pub fn latest_payroll_items(&self) -> Result<(Option<PayrollRun>, Vec<PayrollItemSummary>), DbError> {
+    pub fn latest_payroll_items(
+        &self,
+    ) -> Result<(Option<PayrollRun>, Vec<PayrollItemSummary>), DbError> {
         let run: Option<PayrollRun> = self
             .conn()
             .query_row(

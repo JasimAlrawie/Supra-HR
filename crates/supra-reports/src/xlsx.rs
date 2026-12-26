@@ -111,7 +111,11 @@ pub fn export_payroll_xlsx(
     }
 
     let total_row = (items.len() + 1) as u32;
-    let total_label = if lang.is_rtl() { "الإجمالي" } else { "Total" };
+    let total_label = if lang.is_rtl() {
+        "الإجمالي"
+    } else {
+        "Total"
+    };
     worksheet.write_string_with_format(total_row, 0, total_label, &total_label_fmt)?;
     worksheet.write_string_with_format(total_row, 1, "", &total_label_fmt)?;
     worksheet.write_string_with_format(total_row, 2, "", &total_label_fmt)?;

@@ -230,7 +230,8 @@ pub fn calculate_end_of_service_gratuity(
         return Ok(Iqd::ZERO);
     }
     // 1 month salary ≈ 4 weeks -> (basic * eos_weeks_per_year / 4) * completed_years
-    let per_year = basic_salary_iqd.mul_ratio(profile.eos_weeks_per_year, 4, RoundingMode::HalfUp)?;
+    let per_year =
+        basic_salary_iqd.mul_ratio(profile.eos_weeks_per_year, 4, RoundingMode::HalfUp)?;
     per_year.checked_mul(completed_years)
 }
 

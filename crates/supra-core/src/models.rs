@@ -307,13 +307,13 @@ pub struct ComplianceProfile {
     pub standard_daily_hours: i64,
     pub standard_work_days_per_month: i64,
     pub annual_leave_days: i64,
-    pub employer_ss_bps: i64,       // default 1200 = 12%
-    pub employee_ss_bps: i64,       // default 500 = 5%
-    pub overtime_weekday_bps: i64,  // default 15000 = 1.5x
-    pub overtime_holiday_bps: i64,  // default 20000 = 2.0x
-    pub eos_weeks_per_year: i64,    // default 2 weeks per completed year
-    pub cash_rounding_unit: i64,    // 1 = exact, 250 = nearest 250 IQD
-    pub usd_rate_iqd: i64,          // default 1310 IQD / USD reference
+    pub employer_ss_bps: i64,      // default 1200 = 12%
+    pub employee_ss_bps: i64,      // default 500 = 5%
+    pub overtime_weekday_bps: i64, // default 15000 = 1.5x
+    pub overtime_holiday_bps: i64, // default 20000 = 2.0x
+    pub eos_weeks_per_year: i64,   // default 2 weeks per completed year
+    pub cash_rounding_unit: i64,   // 1 = exact, 250 = nearest 250 IQD
+    pub usd_rate_iqd: i64,         // default 1310 IQD / USD reference
     pub eastern_digits: bool,
 }
 

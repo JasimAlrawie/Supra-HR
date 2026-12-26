@@ -147,9 +147,9 @@ fn parse_decimal_scaled(raw: &str) -> Result<i128, CoreError> {
             frac_val += i128::from(d) * factor;
             factor /= 10;
         }
-        scaled = scaled
-            .checked_add(frac_val)
-            .ok_or(CoreError::Overflow { context: "fraction" })?;
+        scaled = scaled.checked_add(frac_val).ok_or(CoreError::Overflow {
+            context: "fraction",
+        })?;
     }
     Ok(scaled)
 }
@@ -177,7 +177,9 @@ impl<'a> Parser<'a> {
     fn enter_depth(&mut self) -> Result<(), CoreError> {
         self.depth += 1;
         if self.depth > MAX_DEPTH {
-            return Err(CoreError::FormulaEval("nesting depth limit exceeded".into()));
+            return Err(CoreError::FormulaEval(
+                "nesting depth limit exceeded".into(),
+            ));
         }
         Ok(())
     }
@@ -282,11 +284,9 @@ impl<'a> Parser<'a> {
                         .ok_or_else(|| {
                             CoreError::FormulaEval(format!("unknown variable '{name}'"))
                         })?;
-                    i128::from(v)
-                        .checked_mul(SCALE)
-                        .ok_or(CoreError::Overflow {
-                            context: "variable scale",
-                        })
+                    i128::from(v).checked_mul(SCALE).ok_or(CoreError::Overflow {
+                        context: "variable scale",
+                    })
                 }
             }
             other => Err(CoreError::FormulaSyntax(format!(
@@ -373,7 +373,10 @@ mod tests {
             eval_formula("OVERTIME_HOURS * HOURLY_RATE * 1.5", &vars).unwrap(),
             75_000
         );
-        assert_eq!(eval_formula("min(BASIC * 0.15, 120000)", &vars).unwrap(), 120_000);
+        assert_eq!(
+            eval_formula("min(BASIC * 0.15, 120000)", &vars).unwrap(),
+            120_000
+        );
         assert_eq!(eval_formula("max(0, BASIC - 1200000)", &vars).unwrap(), 0);
     }
 

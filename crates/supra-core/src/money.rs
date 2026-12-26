@@ -53,7 +53,9 @@ impl CashRoundingPolicy {
 /// Exact integer amount in Iraqi Dinar (whole IQD).
 ///
 /// Floating-point arithmetic (`f32`/`f64`) is strictly prohibited for monetary values.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Default, Hash, Serialize, Deserialize)]
+#[derive(
+    Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Default, Hash, Serialize, Deserialize,
+)]
 #[serde(transparent)]
 pub struct Iqd(pub i64);
 
@@ -110,11 +112,12 @@ impl Iqd {
     /// Multiply by basis points (`100 bps = 1%`, `1200 bps = 12%`) with explicit rounding.
     /// Intermediate multiplication uses `i128` to prevent premature overflow.
     pub fn mul_bps(self, bps: i64, mode: RoundingMode) -> Result<Self, CoreError> {
-        let numerator = i128::from(self.0)
-            .checked_mul(i128::from(bps))
-            .ok_or(CoreError::Overflow {
-                context: "mul_bps numerator",
-            })?;
+        let numerator =
+            i128::from(self.0)
+                .checked_mul(i128::from(bps))
+                .ok_or(CoreError::Overflow {
+                    context: "mul_bps numerator",
+                })?;
         let rounded = div_round_i128(numerator, 10_000, mode)?;
         let narrowed = i64::try_from(rounded).map_err(|_| CoreError::Overflow {
             context: "mul_bps narrow",
@@ -143,7 +146,10 @@ impl Iqd {
 
     /// Round to a cash denomination unit (e.g. `250` IQD banknote), returning
     /// `(rounded_amount, rounding_delta)` such that `self + rounding_delta == rounded_amount`.
-    pub fn round_to_cash_policy(self, policy: CashRoundingPolicy) -> Result<(Self, Self), CoreError> {
+    pub fn round_to_cash_policy(
+        self,
+        policy: CashRoundingPolicy,
+    ) -> Result<(Self, Self), CoreError> {
         let (unit, mode) = match policy {
             CashRoundingPolicy::Exact => return Ok((self, Self::ZERO)),
             CashRoundingPolicy::Nearest { unit } => (unit, RoundingMode::HalfUp),
@@ -227,7 +233,11 @@ impl Neg for Iqd {
 }
 
 /// Exact integer division on `i128` with explicit deterministic rounding.
-fn div_round_i128(numerator: i128, denominator: i128, mode: RoundingMode) -> Result<i128, CoreError> {
+fn div_round_i128(
+    numerator: i128,
+    denominator: i128,
+    mode: RoundingMode,
+) -> Result<i128, CoreError> {
     if denominator == 0 {
         return Err(CoreError::DivisionByZero {
             context: "div_round_i128",
@@ -295,8 +305,14 @@ mod tests {
     #[test]
     fn bps_calculations_are_exact() {
         let basic = Iqd(1_000_000);
-        assert_eq!(basic.mul_bps(500, RoundingMode::HalfUp).unwrap(), Iqd(50_000));
-        assert_eq!(basic.mul_bps(1_200, RoundingMode::HalfUp).unwrap(), Iqd(120_000));
+        assert_eq!(
+            basic.mul_bps(500, RoundingMode::HalfUp).unwrap(),
+            Iqd(50_000)
+        );
+        assert_eq!(
+            basic.mul_bps(1_200, RoundingMode::HalfUp).unwrap(),
+            Iqd(120_000)
+        );
         // 1,250,000 * 5% = 62,500
         assert_eq!(
             Iqd(1_250_000).mul_bps(500, RoundingMode::HalfUp).unwrap(),
@@ -328,7 +344,9 @@ mod tests {
     #[test]
     fn overflow_and_zero_division_guarded() {
         assert!(Iqd(i64::MAX).checked_add(Iqd(1)).is_err());
-        assert!(Iqd(1000).checked_div_round(0, RoundingMode::HalfUp).is_err());
+        assert!(Iqd(1000)
+            .checked_div_round(0, RoundingMode::HalfUp)
+            .is_err());
         assert!(Iqd(1000)
             .round_to_cash_policy(CashRoundingPolicy::Nearest { unit: 0 })
             .is_err());
